@@ -4,6 +4,8 @@
 
 Scan a one-time QR code, compare six digits on both screens, then choose files. Only the computer runs an app. All browser assets are bundled locally. Pickup needs no account, internet connection or API key.
 
+[Windows preview and checksum](../../releases/tag/v0.1.0) · [Run from source](#try-it) · [Test a phone](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 ![Pickup LAN desktop](docs/start.png)
 
 <p align="center">
@@ -11,7 +13,11 @@ Scan a one-time QR code, compare six digits on both screens, then choose files. 
   <img src="docs/phone.png" width="22%" alt="Phone browser with the completed upload queue">
 </p>
 
+*The desktop inbox shows verified files. The phone shows the same transfer from the sender’s side.*
+
 ## Try it
+
+**Preview status** · Phone to computer only. Automated tests use Chromium. Real iPhone Safari and Android results are still needed.
 
 Use a **trusted private network**. Pickup uses plain HTTP. Anyone able to observe or modify local traffic could read or change transfers. Use an encrypted alternative for sensitive files.
 
