@@ -19,6 +19,10 @@ import psutil
 import segno
 from aiohttp import web
 
+PACKAGED_WINDOWS = sys.platform == "win32" and getattr(sys, "frozen", False)
+if PACKAGED_WINDOWS:
+    import windows_app
+
 WEB = Path(__file__).resolve().parent / "web"
 CHUNK = 2 * 1024 * 1024
 LIMIT = 16 * 1024**3
@@ -123,7 +127,18 @@ def app_for(page, scripts):
     async def static(request):
         return web.FileResponse(WEB / (request.path[1:] or page))
 
-    for asset in ["", "style.css", *scripts]:
+    for asset in [
+        "",
+        "style.css",
+        "meadow.png",
+        "pickup.ico",
+        "pickup.png",
+        "folder.png",
+        "mail.png",
+        "scan.png",
+        "file.png",
+        *scripts,
+    ]:
         app.router.add_get("/" + asset, static)
     return app
 
@@ -225,6 +240,19 @@ class Receiver:
                 await self.close()
                 if action == "quit":
                     self.stopped.set()
+            elif action == "startup":
+                if (
+                    self.local
+                    or not PACKAGED_WINDOWS
+                    or type(body.get("enabled")) is not bool
+                ):
+                    raise web.HTTPForbidden()
+                try:
+                    windows_app.set_startup(body["enabled"])
+                except OSError:
+                    raise web.HTTPForbidden(
+                        text="Windows could not change your sign-in setting."
+                    )
             elif action == "folder":
                 if self.local:
                     raise web.HTTPForbidden()
@@ -238,6 +266,9 @@ class Receiver:
                     )
             return web.json_response(
                 {
+                    "startup": windows_app.starts_at_login()
+                    if PACKAGED_WINDOWS and not self.local
+                    else None,
                     "networks": (["127.0.0.1"] if self.local else addresses())
                     if not self.runner
                     else [],
@@ -345,17 +376,24 @@ class Receiver:
         return web.json_response(item.info())
 
 
-async def main(folder, local):
+async def main(folder, local, tray_only=False):
     receiver = Receiver(folder, local)
     desktop, url = await serve(receiver.desktop(), "127.0.0.1")
     expiry = asyncio.create_task(receiver.expire())
+    dashboard = url + "/#" + receiver.secret
+    tray = None
     try:
-        print("Pickup LAN is running. Keep this window open. Press Ctrl+C to quit.")
-        if not webbrowser.open(url + "/#" + receiver.secret):
+        if PACKAGED_WINDOWS:
+            tray = windows_app.start_tray(dashboard, receiver.stopped)
+        else:
+            print("Pickup LAN is running. Keep this window open. Press Ctrl+C to quit.")
+        if not (tray_only and tray) and not webbrowser.open(dashboard) and not tray:
             print("No default browser found. Set a default browser and relaunch.")
             return
         await receiver.stopped.wait()
     finally:
+        if tray:
+            tray.stop()
         expiry.cancel()
         await desktop.cleanup()
         await receiver.close()
@@ -369,8 +407,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--local-test", action="store_true", help="bind the sender to loopback only"
     )
+    parser.add_argument(
+        "--tray", action="store_true", help="start minimized in the Windows tray"
+    )
     options = parser.parse_args()
     try:
-        asyncio.run(main(options.folder.resolve(), options.local_test))
+        asyncio.run(main(options.folder.resolve(), options.local_test, options.tray))
     except KeyboardInterrupt:
         pass

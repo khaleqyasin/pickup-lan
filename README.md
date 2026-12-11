@@ -4,6 +4,8 @@
 
 Scan a one-time QR code, compare six digits on both screens, then choose files. Only the computer runs an app. All browser assets are bundled locally. Pickup needs no account, internet connection or API key.
 
+![Pickup LAN desktop](docs/start.png)
+
 <p align="center">
   <img src="docs/inbox.png" width="70%" alt="Computer showing two verified files in its inbox">
   <img src="docs/phone.png" width="22%" alt="Phone browser with the completed upload queue">
@@ -13,7 +15,7 @@ Scan a one-time QR code, compare six digits on both screens, then choose files. 
 
 Use a **trusted private network**. Pickup uses plain HTTP. Anyone able to observe or modify local traffic could read or change transfers. Use an encrypted alternative for sensitive files.
 
-**Windows portable build** — launch `PickupLAN.exe` if you have the built executable. Keep its console open while you transfer. The browser dashboard runs on this computer.
+**Windows portable build** — launch `PickupLAN.exe` if you have the built executable. The dashboard opens in your browser. Click the smiling computer in the Windows tray to reopen it, or right-click it to quit. **Start at sign-in** is optional and disabled by default. When enabled, the app starts in the tray for the current Windows user. The phone listener starts only after you click **Show QR code**. Turn off sign-in launch before moving or deleting the executable.
 
 **From source** — use Python 3.12. Run these commands from the repository root in a virtual environment.
 
@@ -29,7 +31,7 @@ python pickup.py
 
 ## What happens if Wi-Fi drops?
 
-Tap **Resume upload** after reconnecting. If the tab was reloaded, choose the same files again in that tab. Pickup rechecks the local bytes and asks the computer for the last confirmed offset. This works while the original receiver session and browser session are still available.
+After a network failure, the phone retries in 2, 4 and 8 seconds. Tap **Resume upload** to retry immediately. If the tab was reloaded, choose the same files again in that tab. Pickup rechecks the local bytes and asks the computer for the last confirmed offset. This works while the original receiver session and browser session are still available.
 
 - The receiver checks the complete SHA-256 digest before publishing a file. A mismatch discards the partial file.
 - Identical content is saved once per session, including files selected under different names. Different contents with the same name get a numbered suffix.
@@ -53,10 +55,10 @@ If a phone cannot reach the page, check the selected network, private-network fi
 ```sh
 python -m unittest discover -s tests -v
 python -m pip install pyinstaller==6.22.3
-python -m PyInstaller --onefile --name PickupLAN --add-data "web:web" pickup.py
+python -m PyInstaller --onefile --windowed --name PickupLAN --icon web/pickup.ico --add-data "web:web" pickup.py
 ```
 
-The executable is written to `dist/` for the current operating system. For the optional browser test, use a separate development environment with the runtime requirements and run the following.
+The command above builds a Windows tray app in `dist/` on Windows. Use the source entry point for other platforms. For the optional browser test, use a separate development environment with the runtime requirements and run the following.
 
 ```sh
 python -m pip install playwright pillow zxing-cpp
@@ -73,6 +75,10 @@ Two recurring requests shaped the scope: [receiving from a browser](https://gith
 ## Contribute
 
 A useful first contribution is a device report with the OS version, browser version, approximate test-file size and whether resume worked. Use synthetic data. Leave out pairing links, codes, real device names and network addresses. For code changes, include a regression test and run the receiver suite.
+
+## Desktop design
+
+The interface uses pixel icons, a meadow wallpaper and a segmented progress meter. The icons were drawn for Pickup LAN. The meadow artwork was generated for this project with OpenAI image generation.
 
 ## License
 

@@ -27,18 +27,21 @@ async function connect() {
   if (!token) throw new Error('Scan a fresh QR code on the computer.');
   const state = await request('/status');
   if (!state.approved) {
+    el('connection').textContent = 'Waiting for approval';
     el('code').textContent = state.code;
     setTimeout(start, 1000);
     return;
   }
   chunkSize = state.chunk;
   el('pairing').hidden = true;
+  el('connection').textContent = 'Connected to computer';
   el('ready').hidden = false;
 }
 
 function start() {
   connect().catch(error => {
     el('pairing').hidden = true;
+    el('connection').textContent = 'Disconnected';
     el('error').textContent = error.message + ' Check the computer and reload to retry.';
   });
 }
@@ -71,18 +74,29 @@ async function upload(item) {
   const meta = {digest:item.digest, size:file.size, name:file.name};
   let state = await request('/begin', JSON.stringify(meta));
   const duplicate = state.done && file.size > 0 && !item.started;
+  const started = performance.now();
+  const baseline = state.offset;
   item.started = true;
   while (!state.done) {
     meter.value = state.offset;
     info.textContent = 'Sending · ' + Math.floor(state.offset / file.size * 100) + '%';
+    const seconds = (performance.now() - started) / 1000;
+    if (seconds > 0.4 && state.offset > baseline) {
+      const rate = (state.offset - baseline) / seconds;
+      const left = Math.ceil((file.size - state.offset) / rate);
+      info.textContent += ' · ' + (rate / 1048576).toFixed(1) + ' MiB/s · ~' + left + 's left';
+    }
     const block = file.slice(state.offset, state.offset + chunkSize);
     state = await request('/chunk/' + item.digest + '/' + state.offset, block);
   }
   meter.value = meter.max;
+  info.parentNode.classList.add('done');
   info.textContent = (duplicate ? 'Already saved · ' : 'Verified · ') + state.name;
 }
 
-async function run() {
+let retryTimer;
+async function run(attempt = 0) {
+  clearTimeout(retryTimer);
   el('choose').disabled = true;
   el('resume').hidden = true;
   el('error').textContent = '';
@@ -90,9 +104,16 @@ async function run() {
     while (queue.length) {
       await upload(queue[0]);
       queue.shift();
+      attempt = 0;
     }
   } catch (error) {
-    el('error').textContent = error.message + ' Resume or choose files again.';
+    if ((error instanceof TypeError || error.name === 'AbortError') && attempt < 3) {
+      const delay = [2, 4, 8][attempt];
+      el('error').textContent = 'Connection interrupted. Retrying in ' + delay + 's…';
+      retryTimer = setTimeout(() => run(attempt + 1), delay * 1000);
+    } else {
+      el('error').textContent = error.message + ' Resume or choose files again.';
+    }
     el('resume').hidden = false;
   } finally {
     el('choose').disabled = false;
@@ -106,5 +127,5 @@ el('picker').onchange = () => {
   el('picker').value = '';
   run();
 };
-el('resume').onclick = run;
+el('resume').onclick = () => run();
 start();

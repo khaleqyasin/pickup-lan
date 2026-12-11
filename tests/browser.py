@@ -29,6 +29,8 @@ async def run():
                     page.set_default_timeout(6000)
                     page.on("pageerror", lambda exc: print("error", str(exc)))
                 await pc.goto(url + "/#" + receiver.secret)
+                await pc.locator("#help").click()
+                await pc.locator("dialog button").click()
                 await pc.locator("#open").click()
                 await pc.locator("#qr").wait_for()
                 image = Image.open(io.BytesIO(await pc.locator("#qr").screenshot()))
@@ -74,10 +76,16 @@ async def run():
 
                 await phone.locator("#picker").set_input_files(file)
                 await phone.get_by_text("Already saved", exact=False).wait_for()
+                retry_file = dict(file, name="Retry.bin", buffer=payload + b"!")
+                await phone.route("**/chunk/*/2097152", fail_second, times=1)
+                await phone.locator("#picker").set_input_files(retry_file)
+                await phone.locator("#resume").wait_for()
+                await phone.get_by_text("Verified · Retry.bin").wait_for()
+                assert (Path(folder) / "Retry.bin").read_bytes() == retry_file["buffer"]
                 pc.on("dialog", lambda msg: msg.accept())
                 await pc.locator("#close").click()
                 await pc.locator("#open").wait_for()
-                assert len(list(Path(folder).iterdir())) == 2
+                assert len(list(Path(folder).iterdir())) == 3
                 print(
                     "QR, approval, interruption, reload, resume, multi-file, exact bytes, dedup and shutdown passed."
                 )
