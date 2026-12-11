@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pickup LAN</title><link rel="stylesheet" href="/style.css">
+</head><body>
+<header><div class="brand"><span class="logo" aria-hidden="true">↓</span> Pickup <b>LAN</b></div>
+<button class="subtle" id="quit">Quit Pickup</button></header>
+<main><div class="intro"><div><p class="eyebrow">On this computer</p><h1>Receive files</h1></div>
+<span id="badge">Offline</span></div>
+<p role="alert" id="error"></p>
+<div class="layout"><section class="pair">
+<div id="setup">
+<h2>Connect a phone</h2>
+<p>Choose the network your phone is on. The next screen shows a one-time QR code.</p>
+<label for="network">Computer address</label><select id="network"></select>
+<button id="open">Show QR code <span>→</span></button>
+<p class="fine">Use a trusted private network. Transfers use unencrypted local HTTP.</p>
+</div>
+<div id="invite" hidden><h2>Scan to connect</h2><p>Open your phone’s camera on the same Wi-Fi.</p>
+<img id="qr" alt="One-time pairing QR code"></div>
+<div id="confirm" hidden><h2>Check the code</h2><p>Only approve if both screens show this code.</p>
+<strong id="code"></strong><button id="approve">Approve phone</button></div>
+<div id="live" hidden><div class="check">✓</div><h2>Phone connected</h2><p>Select files on your phone. Keep its browser open during the upload.</p></div>
+<div id="active" hidden><p id="timer" class="fine"></p><button class="ghost" id="close">End session</button></div>
+</section>
+<section class="files"><div class="row"><h2>Inbox <span id="count"></span></h2><button class="subtle" id="folder">Open folder ↗</button></div>
+<div id="empty"><div class="tray">↓</div><h3>Waiting for files</h3><p>Transfers will appear here.</p></div>
+<div id="items"></div></section></div>
+</main><script src="/desktop.js"></script></body></html>

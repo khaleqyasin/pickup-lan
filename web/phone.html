@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pickup LAN</title><link rel="stylesheet" href="/style.css">
+</head><body>
+<header><div class="brand"><span class="logo" aria-hidden="true">↓</span> Pickup <b>LAN</b></div>
+</header><main class="phone">
+<p class="eyebrow">From this device</p>
+<h1>Send files</h1><p role="alert" id="error"></p>
+<section><div id="pairing"><h2>Connecting…</h2><p>Compare the code on your computer, then approve this phone.</p><strong id="code"></strong></div>
+<div hidden id="ready"><h2>Connected to computer</h2>
+<p>Keep this tab open. If interrupted, select the same files again in this session to resume.</p>
+<input id="picker" type="file" multiple hidden>
+<button id="choose">Choose files <span>+</span></button>
+<button class="ghost" hidden id="resume">Resume upload</button>
+<div id="items" aria-live="polite"></div></div></section>
+<p class="fine">Local HTTP is unencrypted. Use a trusted network only. Up to 16 GiB and 500 files per session.</p>
+</main><script src="/sha256.js"></script><script src="/phone.js"></script></body></html>
