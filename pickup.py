@@ -81,6 +81,8 @@ class Upload:
         self.name = name
         self.size = size
         self.offset = 0
+        self.started = time.monotonic()
+        self.elapsed = 0.0
         self.hasher = hashlib.sha256()
         self.done = False
 
@@ -90,6 +92,7 @@ class Upload:
             "size": self.size,
             "offset": self.offset,
             "done": self.done,
+            "elapsed": self.elapsed,
         }
 
     def write(self, data):
@@ -98,6 +101,7 @@ class Upload:
             output.write(data)
         self.hasher.update(data)
         self.offset += len(data)
+        self.elapsed = time.monotonic() - self.started
 
 
 @web.middleware

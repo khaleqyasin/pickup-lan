@@ -44,7 +44,7 @@ async def run():
                 )
                 await pc.locator("#approve").click()
                 await phone.locator("#choose").wait_for()
-                payload = b"example" * 425000
+                payload = b"abcd" * (5 * 1024 * 256)
                 file = {
                     "name": "Sample recording.bin",
                     "mimeType": "application/octet-stream",
@@ -58,6 +58,8 @@ async def run():
                 await phone.locator("#picker").set_input_files(file)
                 await phone.locator("#resume").wait_for()
                 assert next(iter(receiver.files.values())).offset == 2097152
+                # Plain LAN origins typically lack Web Crypto.
+                await phone.add_init_script("Object.defineProperty(crypto, 'subtle', {value: undefined})")
                 await phone.reload()
                 await phone.locator("#choose").wait_for()
                 await phone.locator("#picker").set_input_files(
@@ -77,10 +79,22 @@ async def run():
                 await phone.locator("#picker").set_input_files(file)
                 await phone.get_by_text("Already saved", exact=False).wait_for()
                 retry_file = dict(file, name="Retry.bin", buffer=payload + b"!")
-                await phone.route("**/chunk/*/2097152", fail_second, times=1)
+                async def lost_reply(route):
+                    await asyncio.sleep(0.35)
+                    await route.fetch()
+                    await route.abort()
+
+                await phone.route("**/chunk/*/2097152", lost_reply, times=1)
+                async def pause_final(route):
+                    await asyncio.sleep(1.2)
+                    await route.continue_()
+
+                await phone.route("**/chunk/*/4194304", pause_final, times=1)
                 await phone.locator("#picker").set_input_files(retry_file)
                 await phone.locator("#resume").wait_for()
-                await phone.get_by_text("Verified · Retry.bin").wait_for()
+                await pc.get_by_text("/s avg", exact=False).first.wait_for()
+                await phone.get_by_text("5.00 MiB", exact=False).wait_for()
+                await phone.get_by_text("Verified · Retry.bin").wait_for(timeout=12000)
                 assert (Path(folder) / "Retry.bin").read_bytes() == retry_file["buffer"]
                 pc.on("dialog", lambda msg: msg.accept())
                 await pc.locator("#close").click()

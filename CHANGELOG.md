@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.1.1 — Live transfer feedback
+
+- Show phone upload progress within a block and confirmed transfer rates on the computer.
+- Reuse the initial read for files up to 8 MiB.
+- Recover from stalled transfers, missing acknowledgements and changed offsets.
+- Bound dashboard polling requests and refresh on return to the tab.
+- Test interrupted 5 MiB uploads, lost replies and browser hashing without Web Crypto.
+
 ## 0.1.0 ? Windows preview
 
 Scan the code on your PC, confirm the six digits and choose files in your phone browser. No account or mobile app is required.

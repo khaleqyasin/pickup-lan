@@ -3,6 +3,7 @@ const token = location.hash.slice(1) || sessionStorage.getItem('desktop');
 if (token) sessionStorage.setItem('desktop', token);
 history.replaceState(null, '', '/');
 let busy = false;
+let connectionError = false;
 let lastFiles = '';
 let startup = false;
 let stopped = false;
@@ -59,6 +60,10 @@ function draw(state) {
     size.textContent = formatSize(file.size);
     const info = document.createElement('p');
     info.textContent = file.done ? '✓ Verified and saved' : Math.floor(file.offset / file.size * 100) + '% received';
+    if (file.elapsed >= 0.1 && file.offset) {
+      info.textContent += ' · ' + formatSize(file.offset / file.elapsed) + '/s avg';
+      if (!file.done) info.textContent += ' · ~' + Math.ceil((file.size - file.offset) * file.elapsed / file.offset) + 's left';
+    }
     if (!file.done) {
       const meter = document.createElement('progress');
       meter.max = file.size;
@@ -85,9 +90,11 @@ async function control(action = 'status') {
     return;
   }
   busy = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
   try {
     const res = await fetch('/control', {
-      method:'POST', headers:{'X-Pickup': token, 'Content-Type':'application/json'},
+      signal:controller.signal, method:'POST', headers:{'X-Pickup': token, 'Content-Type':'application/json'},
       body: JSON.stringify({action, enabled:!startup, ip:el('network').value, code:el('code').textContent})
     });
     if (!res.ok) throw new Error(await res.text());
@@ -97,10 +104,14 @@ async function control(action = 'status') {
       el('quit').hidden = true;
       return;
     }
+    if (connectionError) el('error').textContent = '';
+    connectionError = false;
     if (!stopped) draw(await res.json());
   } catch (error) {
+    connectionError = action === 'status';
     if (!stopped) el('error').textContent = error.message || 'Check the receiver.';
   } finally {
+    clearTimeout(timeout);
     busy = false;
   }
 }
@@ -116,4 +127,9 @@ for (const action of ['open', 'approve', 'close', 'folder', 'quit', 'startup']) 
   };
 }
 control();
-setInterval(() => control(), 1200);
+function poll() {
+  control();
+  setTimeout(poll, document.hidden ? 2500 : el('active').hidden ? 1500 : 550);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) control(); });
+poll();

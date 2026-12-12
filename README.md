@@ -4,7 +4,7 @@
 
 Scan a one-time QR code, compare six digits on both screens, then choose files. Only the computer runs an app. All browser assets are bundled locally. Pickup needs no account, internet connection or API key.
 
-[Windows preview and checksum](../../releases/tag/v0.1.0) · [Run from source](#try-it) · [Test a phone](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Windows preview and checksum](../../releases/tag/v0.1.1) · [Run from source](#try-it) · [Test a phone](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ![Pickup LAN desktop](docs/start.png)
 
@@ -35,9 +35,17 @@ python pickup.py
 3. Tap **Choose files**. Keep the tab in the foreground. Each file is read once to compute its fingerprint, then uploaded in 2 MiB chunks.
 4. Click **Open folder** to find completed files in `~/Downloads/Pickup`. Use **End session** to disconnect or **Quit Pickup** to stop the app. Closing the dashboard tab alone leaves the process running.
 
+## Reading the live transfer display
+
+**Checking file** reads the original and computes its fingerprint. If this step takes time, check whether the original is available locally on the phone. Files up to 8 MiB stay in memory during the upload so the browser can reuse the same bytes.
+
+**Sending** shows browser progress, average speed for the current attempt and estimated time remaining. **Verifying** waits for confirmation from the receiver. The PC shows confirmed chunks and average speed since the first upload request, including pauses. The two displays can differ briefly. Only **Verified** means the file was saved.
+
+Traffic stays on the local network. Internet speed tests do not measure the path between your phone and PC. Try a locally stored sample with both devices near the access point and the phone screen awake.
+
 ## What happens if Wi-Fi drops?
 
-After a network failure, the phone retries in 2, 4 and 8 seconds. Tap **Resume upload** to retry immediately. If the tab was reloaded, choose the same files again in that tab. Pickup rechecks the local bytes and asks the computer for the last confirmed offset. This works while the original receiver session and browser session are still available.
+After a network failure or 15 seconds without chunk progress or a reply, the phone retries in 2, 4 and 8 seconds. Tap **Resume upload** to retry immediately. If the tab was reloaded, choose the same files again in that tab. Pickup rechecks the local bytes and asks the computer for the last confirmed offset. This works while the original receiver session and browser session are still available.
 
 - The receiver checks the complete SHA-256 digest before publishing a file. A mismatch discards the partial file.
 - Identical content is saved once per session, including files selected under different names. Different contents with the same name get a numbered suffix.
