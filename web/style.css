@@ -105,3 +105,15 @@ form button {width:100px}
  .columns span:nth-child(2),.file .size {display:none}
  #badge {padding:4px}
 }
+
+/* Keep the phone's first load small, including on slow Wi-Fi. */
+body.phone {
+  background:
+    radial-gradient(ellipse 96% 28% at 24% 107%,#6faa26 42%,#9ada38 78%,transparent 79%),
+    radial-gradient(ellipse 120% 30% at 92% 102%,#537e18 36%,#86c933 80%,transparent 81%),
+    linear-gradient(#1b75db,#7ac7ff 60%,#d1efff);
+}
+.phone #items {position:relative}
+.phone .file p {font-variant-numeric:tabular-nums}
+.phone .file progress {margin-top:9px}
+#version {font-size:12px;color:#425274}

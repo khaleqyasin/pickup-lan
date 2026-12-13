@@ -17,8 +17,10 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
+      - run: python pickup.py --self-test
       - if: runner.os == 'Linux'
         run: |
           python -m pip install playwright pillow zxing-cpp
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps chromium webkit
           python -m tests.browser
+          python -m tests.browser --webkit

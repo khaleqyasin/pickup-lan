@@ -1,10 +1,12 @@
 """Windows-only helpers for the packaged app."""
 
 import asyncio
+import ctypes
 import subprocess
 import sys
 import webbrowser
 import winreg
+from ctypes import wintypes
 from pathlib import Path
 
 import pystray
@@ -22,7 +24,7 @@ def starts_at_login():
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:
             return winreg.QueryValueEx(key, NAME)[0] == startup_command()
-    except FileNotFoundError:
+    except OSError:
         return False
 
 
@@ -48,3 +50,41 @@ def start_tray(url, stop):
     icon = pystray.Icon("pickup", image, NAME, menu)
     icon.run_detached()
     return icon
+
+
+class DashboardEvent:
+    """One local Windows session per receiver. No dashboard tokens in IPC."""
+
+    def __init__(self, name=r"Local\PickupLAN.OpenDashboard.v2"):
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        self.create = kernel.CreateEventW
+        self.create.argtypes = [
+            ctypes.c_void_p,
+            wintypes.BOOL,
+            wintypes.BOOL,
+            wintypes.LPCWSTR,
+        ]
+        self.create.restype = wintypes.HANDLE
+        self.signal = kernel.SetEvent
+        self.signal.argtypes = [wintypes.HANDLE]
+        self.signal.restype = wintypes.BOOL
+        self.wait = kernel.WaitForSingleObject
+        self.wait.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        self.wait.restype = wintypes.DWORD
+        self.release = kernel.CloseHandle
+        self.release.argtypes = [wintypes.HANDLE]
+        self.release.restype = wintypes.BOOL
+        ctypes.set_last_error(0)
+        self.handle = self.create(None, False, False, name)
+        self.existing = bool(self.handle) and ctypes.get_last_error() == 183
+
+    def close(self):
+        if self.handle:
+            self.release(self.handle)
+            self.handle = None
+
+    async def watch(self, url):
+        while self.handle:
+            if self.wait(self.handle, 0) == 0:
+                await asyncio.to_thread(webbrowser.open, url)
+            await asyncio.sleep(0.5)

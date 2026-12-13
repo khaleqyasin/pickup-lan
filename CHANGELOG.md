@@ -1,5 +1,15 @@
 # Release notes
 
+## 0.2.0 — Earlier first upload and finer recovery
+
+- Start new transfers with up to 256 KiB. Check file contents in parallel with sending and verify SHA-256 before saving.
+- Recover from partial requests at 256 KiB checkpoints. Retry after 1, 2 and 4 seconds, or skip a failed queue item.
+- Load a lightweight phone background. Show the version on both screens.
+- Reopen the running Windows dashboard on a second launch. Preserve existing file names on Windows without requiring hard links.
+- Add a packaged loopback self-test, WebKit coverage and a [reproducible benchmark](docs/performance.md).
+
+The transfer protocol changed. Finish active transfers before upgrading and scan a fresh code.
+
 ## 0.1.1 — Live transfer feedback
 
 - Show phone upload progress within a block and confirmed transfer rates on the computer.

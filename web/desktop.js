@@ -9,6 +9,7 @@ let startup = false;
 let stopped = false;
 
 function draw(state) {
+  el('version').textContent = 'v' + state.version;
   el('startup').hidden = state.startup == null;
   startup = state.startup === true;
   el('startup').setAttribute('aria-pressed', String(startup));
@@ -44,7 +45,7 @@ function draw(state) {
   el('count').textContent = state.files.length ? complete + ' of ' + state.files.length + ' saved' : '';
   el('stats').textContent = complete + (complete === 1 ? ' file received' : ' files received');
   el('volume').textContent = formatSize(bytes);
-  el('summary').textContent = complete ? 'Verified and saved · ' + formatSize(saved) : state.files.length ? 'Receiving files…' : 'Ready for your first file';
+  el('summary').textContent = complete < state.files.length ? 'Receiving · ' + formatSize(bytes) : complete ? 'Verified and saved · ' + formatSize(saved) : state.files.length ? 'Receiving files…' : 'Ready for your first file';
   el('empty').hidden = state.files.length > 0;
   el('items').replaceChildren(...state.files.slice().reverse().map(file => {
     const row = document.createElement('div');
@@ -59,14 +60,14 @@ function draw(state) {
     size.className = 'size';
     size.textContent = formatSize(file.size);
     const info = document.createElement('p');
-    info.textContent = file.done ? '✓ Verified and saved' : Math.floor(file.offset / file.size * 100) + '% received';
+    info.textContent = file.done ? '✓ Verified and saved' : file.offset === file.size ? 'Verifying…' : Math.floor(file.offset / file.size * 100) + '% received';
     if (file.elapsed >= 0.1 && file.offset) {
       info.textContent += ' · ' + formatSize(file.offset / file.elapsed) + '/s avg';
-      if (!file.done) info.textContent += ' · ~' + Math.ceil((file.size - file.offset) * file.elapsed / file.offset) + 's left';
+      if (file.offset < file.size) info.textContent += ' · ~' + Math.ceil((file.size - file.offset) * file.elapsed / file.offset) + 's left';
     }
     if (!file.done) {
       const meter = document.createElement('progress');
-      meter.max = file.size;
+      meter.max = file.size || 1;
       meter.value = file.offset;
       info.append(meter);
     }
@@ -101,7 +102,7 @@ async function control(action = 'status') {
     if (action === 'quit') {
       stopped = true;
       document.querySelector('main').textContent = 'Pickup has stopped. You can close this tab.';
-      el('quit').hidden = true;
+
       return;
     }
     if (connectionError) el('error').textContent = '';
@@ -126,7 +127,6 @@ for (const action of ['open', 'approve', 'close', 'folder', 'quit', 'startup']) 
     control(action);
   };
 }
-control();
 function poll() {
   control();
   setTimeout(poll, document.hidden ? 2500 : el('active').hidden ? 1500 : 550);

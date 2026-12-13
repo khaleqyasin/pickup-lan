@@ -18,4 +18,6 @@ Pickup version, operating systems and browser versions
 
 ## Actual result
 
+For delays, include the last visible transfer step, approximate duration, sample size and whether the file was stored locally.
+
 Include the exact on-screen error after removing private details.

@@ -21,7 +21,7 @@
 <p>Use the same Wi-Fi as this computer, then scan a one-time QR code with your camera.</p>
 <label for="network">Computer address</label>
 <div class="actions"><select id="network" aria-label="Computer address"></select>
-<button class="primary" id="open"><img src="/scan.png" alt="">Show QR code</button></div>
+<button class="primary" id="open" disabled><img src="/scan.png" alt="">Show QR code</button></div>
 <p class="fine">Use a trusted network. Local HTTP transfers are unencrypted.</p>
 </div>
 <div id="invite" hidden><img id="qr" alt="One-time pairing QR code">
@@ -35,7 +35,7 @@
 <div class="caption"><strong>Transfer queue</strong><span id="count"></span></div>
 <section class="queue"><div class="columns"><span>File name</span><span>Size</span><span>Status</span></div>
 <div id="empty"><img src="/file.png" alt=""><span>Waiting for files…</span></div><div id="items"></div></section>
-<footer><span id="stats">0 files received</span><span id="volume">0 B</span><span class="grip" aria-hidden="true"></span></footer>
+<footer><span id="stats">0 files received</span><span id="volume">0 B</span><span id="version"></span><span class="grip" aria-hidden="true"></span></footer>
 </div></main>
 <dialog id="instructions"><header>Pickup LAN Help</header>
 <div class="panel"><h2>Receiving files</h2><p>Select the address of your private Wi-Fi network. If your phone cannot connect, check that the router allows devices to communicate.</p>
